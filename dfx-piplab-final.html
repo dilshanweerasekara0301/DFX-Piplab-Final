@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DFX PipLab | Forex Lot Size, R:R, TP/SL & Yearly Plan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+                :root {
+            --bg-primary: #070709;
+            --bg-secondary: rgba(18, 17, 20, 0.90);
+            --bg-input: #0d0d10;
+            --border-color: rgba(203, 213, 225, 0.24);
+            --border-subtle: rgba(226, 232, 240, 0.11);
+            --text-primary: #f8fafc;
+            --text-secondary: #b0b7c3;
+            --accent-primary: #e2e8f0;
+            --accent-primary-dark: #94a3b8;
+            --accent-red-bright: #ef4444;
+            --accent-red-bg: rgba(239, 68, 68, 0.16);
+            --accent-green: #e2e8f0;
+            --accent-green-bg: rgba(226, 232, 240, 0.12);
+            --accent-gold: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem 4rem;
+            line-height: 1.55;
+            position: relative;
+            overflow-x: hidden;
+                        background-image:
+                radial-gradient(circle at 84% 14%, rgba(239, 68, 68, 0.13) 0%, transparent 46%),
+                radial-gradient(circle at 16% 78%, rgba(203, 213, 225, 0.10) 0%, transparent 52%),
+                linear-gradient(rgba(203, 213, 225, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(203, 213, 225, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            background-attachment: fixed;
+        }
+
+        
+        .bg-chart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.08;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1040px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.4rem;
+            padding-bottom: 1.15rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            cursor: pointer;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 44px;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, rgba(38, 16, 20, 0.92), rgba(14, 15, 18, 0.98));
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .brand-text h1 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        .brand-text p {
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+            font-weight: 600;
+        }
+
+        .pill-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            padding: 0.38rem 0.8rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.34);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        /* 4 Tabs Always Visible at Top */
+        .tabs-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            background-color: var(--bg-secondary);
+            backdrop-filter: blur(12px);
+            padding: 0.5rem;
+            border-radius: 0.9rem;
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 820px) {
+            .tabs-bar { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .tabs-bar { grid-template-columns: 1fr; }
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 0.75rem 0.9rem;
+            border-radius: 0.65rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+            color: #090b0f;
+            border-color: rgba(248, 250, 252, 0.65);
+            box-shadow: 0 4px 18px rgba(203, 213, 225, 0.24);
+        }
+
+        .view-panel {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Main Menu Landing (shown until any tab is opened) */
+        .hero-menu-card {
+            background: linear-gradient(145deg, rgba(45, 18, 22, 0.52) 0%, rgba(12, 13, 16, 0.96) 72%);
+            border: 1px solid var(--border-color);
+            border-radius: 1.15rem;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .hero-menu-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #e2e8f0;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            margin-bottom: 0.9rem;
+        }
+
+        .hero-menu-card h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.65rem;
+        }
+
+        .hero-menu-card p.lead {
+            color: #cbd5e1;
+            font-size: 0.98rem;
+            max-width: 820px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 920px) {
+            .menu-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 540px) {
+            .menu-grid { grid-template-columns: 1fr; }
+        }
+
+        .menu-tile {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            padding: 1.3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .menu-tile:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px -10px rgba(239, 68, 68, 0.26);
+        }
+
+        .menu-tile h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.35rem;
+        }
+
+        .menu-tile p {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .menu-tile-cta {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        /* Calculator & Plan Cards */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 820px) {
+            .calc-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-subtle);
+            color: #f1f5f9;
+        }
+
+        .form-group { margin-bottom: 1.15rem; }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input, select {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            padding: 0.72rem 0.9rem;
+            border-radius: 0.55rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        select {
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 0.9rem;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            pointer-events: none;
+            font-weight: 600;
+        }
+
+        .direction-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .dir-btn {
+            padding: 0.68rem;
+            border-radius: 0.55rem;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-input);
+            color: var(--text-secondary);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dir-btn.buy.active {
+            background-color: var(--accent-green-bg);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .dir-btn.sell.active {
+            background-color: var(--accent-red-bg);
+            border-color: var(--accent-red-bright);
+            color: var(--accent-red-bright);
+        }
+
+        .presets {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            background-color: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.28rem 0.65rem;
+            border-radius: 0.4rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-primary);
+            color: #ffffff;
+            background-color: rgba(239, 68, 68, 0.15);
+        }
+
+        .result-hero {
+            background: linear-gradient(145deg, rgba(60, 16, 20, 0.55) 0%, rgba(15, 16, 20, 0.94) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.36);
+            border-radius: 0.85rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .result-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: #e2e8f0;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.75rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .result-sub {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .stats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-input);
+            padding: 0.75rem 1rem;
+            border-radius: 0.55rem;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .stat-name { font-size: 0.85rem; color: var(--text-secondary); }
+        .stat-val { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 0.95rem; }
+        .val-green { color: var(--accent-green); }
+        .val-red { color: var(--accent-red-bright); }
+        .val-gold { color: var(--accent-gold); }
+
+        .rr-bar-container { margin-top: 1.25rem; }
+        .rr-bar-labels { display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 0.35rem; font-weight: 600; }
+        .rr-bar { height: 10px; width: 100%; border-radius: 999px; overflow: hidden; display: flex; background-color: var(--bg-input); }
+        .rr-risk-fill { background-color: var(--accent-red-bright); transition: width 0.3s ease; }
+        .rr-reward-fill { background-color: var(--accent-green); transition: width 0.3s ease; }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 0.34rem 0.7rem;
+            border-radius: 0.4rem;
+            cursor: pointer;
+            margin-left: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--accent-primary);
+            background: rgba(239, 68, 68, 0.18);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .section-header p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .plan-controls-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.35rem 1.5rem;
+            margin-bottom: 1.35rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            align-items: end;
+        }
+
+        @media (max-width: 900px) {
+            .plan-controls-card { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 580px) {
+            .plan-controls-card { grid-template-columns: 1fr; }
+        }
+
+        .plan-summary-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.35rem;
+        }
+
+        @media (max-width: 768px) {
+            .plan-summary-strip { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .summary-box {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.8rem;
+            padding: 1rem 1.15rem;
+        }
+
+        .summary-box .s-label {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .summary-box .s-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .table-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.88rem;
+        }
+
+        thead {
+            background: rgba(24, 24, 28, 0.95);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            padding: 0.95rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #cbd5e1;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.82rem 0.95rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover { background-color: rgba(239, 68, 68, 0.06); }
+        tbody tr:last-child td { border-bottom: none; }
+
+        .row-day-input {
+            width: 72px;
+            padding: 0.38rem 0.5rem;
+            font-size: 0.84rem;
+            text-align: center;
+            border-radius: 0.4rem;
+        }
+
+        .mini-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.55rem 0.8rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .mini-btn:hover {
+            border-color: var(--accent-primary);
+            background: rgba(239, 68, 68, 0.16);
+        }
+
+        footer {
+            margin-top: 2.75rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+<svg class="bg-chart-overlay" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <path d="M -50 680 Q 320 640, 560 520 T 1050 360 T 1500 140" fill="none" stroke="#ef4444" stroke-width="2" stroke-opacity="0.45"/>
+    <path d="M -50 720 Q 350 670, 620 570 T 1120 420 T 1500 220" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 6" stroke-opacity="0.35"/>
+</svg>
+
+<div class="container">
+    <header class="top-header">
+        <div class="brand-wrap" onclick="showMainMenu()">
+            <div class="brand-logo" aria-label="Three Candlesticks Logo">
+                <!-- Three Candlesticks Logo -->
+                <svg width="30" height="24" viewBox="0 0 30 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="6" y1="3" x2="6" y2="21" stroke="#e2e8f0" stroke-width="1.6"/>
+                    <rect x="3.5" y="7" width="5" height="9" rx="1" fill="#e2e8f0"/>
+
+                    <line x1="15" y1="2" x2="15" y2="22" stroke="#ef4444" stroke-width="1.6"/>
+                    <rect x="12.5" y="5" width="5" height="12" rx="1" fill="#ef4444"/>
+
+                    <line x1="24" y1="4" x2="24" y2="21" stroke="#cbd5e1" stroke-width="1.6"/>
+                    <rect x="21.5" y="8" width="5" height="8" rx="1" fill="#cbd5e1"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <h1>DFX PipLab</h1>
+                <p>Forex Risk &amp; Growth Workspace</p>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="pill-badge" onclick="showMainMenu()" style="cursor:pointer; background:rgba(239,68,68,0.16); border-color:rgba(239,68,68,0.45); color:#fecaca;">
+                <span>Main Menu</span>
+            </button>
+            <span class="pill-badge">
+                <span class="live-dot"></span>
+                <span>Live Calc</span>
+            </span>
+        </div>
+    </header>
+
+    <!-- 4 TABS ALWAYS VISIBLE AT TOP -->
+    <nav class="tabs-bar" aria-label="Workspace Tabs">
+        <button type="button" class="tab-btn" id="tab-btn-lot" onclick="openTab('lot-tab', 'tab-btn-lot')">
+            <span>Lot Size</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-rr" onclick="openTab('rr-tab', 'tab-btn-rr')">
+            <span>Risk : Reward</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-tpsl" onclick="openTab('tpsl-tab', 'tab-btn-tpsl')">
+            <span>TP / SL</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-yearly" onclick="openTab('yearly-tab', 'tab-btn-yearly')">
+            <span>Yearly Plan</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-tools" onclick="openTab('tools-tab', 'tab-btn-tools')">
+            <span>Risk Tools</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-news" onclick="openTab('news-tab', 'tab-btn-news')">
+            <span>Economics News</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-afternews" onclick="openTab('afternews-tab', 'tab-btn-afternews')">
+            <span>After News Movement</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-dailytracker" onclick="openTab('dailytracker-tab', 'tab-btn-dailytracker')">
+            <span>Daily Target Tracker</span>
+        </button>
+    </nav>
+
+    <!-- MAIN MENU LANDING (VISIBLE UNTIL ANY TAB IS OPENED) -->
+    <section id="menu-view" class="view-panel active">
+        <div class="hero-menu-card">
+            <div class="hero-menu-badge">Workspace Overview</div>
+            <h2>DFX PipLab — Forex Calculators &amp; Yearly Rollover Plan</h2>
+            <p class="lead">
+                Calculate accurate Forex lot sizes, evaluate risk-to-reward ratios, generate entry, stop-loss, and take-profit
+                levels, and plan a 12-month monthly rollover schedule (2%/day for Months 1–3, 4%/day for Months 4–12)
+                with support for both USD and USC cent accounts.
+            </p>
+        </div>
+
+        <div class="menu-grid">
+            <button type="button" class="menu-tile" onclick="openTab('lot-tab', 'tab-btn-lot')">
+                <div>
+                    <h3>Lot Size Calculator</h3>
+                    <p>Compute standard, mini, and micro lots based on risk amount or balance percentage.</p>
+                </div>
+                <span class="menu-tile-cta">Open Tab →</span>
+            </button>
+
+            <button type="button" class="menu-tile" onclick="openTab('rr-tab', 'tab-btn-rr')">
+                <div>
+                    <h3>Risk : Reward</h3>
+                    <p>Check R:R ratio, required breakeven win rate, and dollar projections.</p>
+                </div>
+                <span class="menu-tile-cta">Open Tab →</span>
+            </button>
+
+            <button type="button" class="menu-tile" onclick="openTab('tpsl-tab', 'tab-btn-tpsl')">
+                <div>
+                    <h3>TP / SL Generator</h3>
+                    <p>Generate exact BUY or SELL take-profit and stop-loss prices by instrument.</p>
+                </div>
+                <span class="menu-tile-cta">Open Tab →</span>
+            </button>
+
+            <button type="button" class="menu-tile" onclick="openTab('yearly-tab', 'tab-btn-yearly')">
+                <div>
+                    <h3>Yearly Plan</h3>
+                    <p>12-month simple rollover schedule with daily targets, editable days, and USD/USC toggle.</p>
+                </div>
+                <span class="menu-tile-cta">Open Tab →</span>
+            </button>
+
+            <button type="button" class="menu-tile" onclick="openTab('tools-tab', 'tab-btn-tools')">
+                <div>
+                    <h3>Risk Tools</h3>
+                    <p>Margin &amp; leverage, drawdown recovery, partial TP splits, and signal copy.</p>
+                </div>
+                <span class="menu-tile-cta">Open Tab →</span>
+            </button>
+
+            <button type="button" class="menu-tile" onclick="openTab('news-tab', 'tab-btn-news')">
+                <div>
+                    <h3>Economics News</h3>
+                    <p>High-impact USD, CAD, JPY calendar with filters, bias tags, and fallback.</p>
+                </div>
+                <span class="menu-tile-cta">Open Tab →</span>
+            </button>
+
+            <button type="button" class="menu-tile" onclick="openTab('afternews-tab', 'tab-btn-afternews')">
+                <div>
+                    <h3>After News Movement</h3>
+                    <p>XAU/USD +5m post-news direction detector with noise filter &amp; override.</p>
+                </div>
+                <span class="menu-tile-cta">Open Tab →</span>
+            </button>
+
+            <button type="button" class="menu-tile" onclick="openTab('dailytracker-tab', 'tab-btn-dailytracker')">
+                <div>
+                    <h3>Daily Target Tracker</h3>
+                    <p>Dynamic daily target rebalancer with 4% max daily loss guard &amp; P/L log.</p>
+                </div>
+                <span class="menu-tile-cta">Open Tab →</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- TAB 1: LOT SIZE CALCULATOR -->
+    <section id="lot-tab" class="view-panel">
+        <div class="calc-grid">
+            <div class="card">
+                <div class="card-title"><span>Trade Parameters</span></div>
+
+                <div class="form-group">
+                    <label for="pair-select">Currency Pair / Instrument</label>
+                    <select id="pair-select" onchange="onPairChange()">
+                        <optgroup label="Major Pairs (Standard $10/pip)">
+                            <option value="EURUSD" data-pipval="10">EUR/USD ($10/pip standard)</option>
+                            <option value="GBPUSD" data-pipval="10">GBP/USD ($10/pip standard)</option>
+                            <option value="AUDUSD" data-pipval="10">AUD/USD ($10/pip standard)</option>
+                            <option value="NZDUSD" data-pipval="10">NZD/USD ($10/pip standard)</option>
+                        </optgroup>
+                        <optgroup label="JPY Pairs (Approx $6.70/pip)">
+                            <option value="USDJPY" data-pipval="6.70">USD/JPY (~$6.70/pip)</option>
+                            <option value="GBPJPY" data-pipval="6.70">GBP/JPY (~$6.70/pip)</option>
+                            <option value="EURJPY" data-pipval="6.70">EUR/JPY (~$6.70/pip)</option>
+                        </optgroup>
+                        <optgroup label="Cross Pairs">
+                            <option value="USDCAD" data-pipval="7.30">USD/CAD (~$7.30/pip)</option>
+                            <option value="USDCHF" data-pipval="11.20">USD/CHF (~$11.20/pip)</option>
+                            <option value="EURGBP" data-pipval="12.70">EUR/GBP (~$12.70/pip)</option>
+                        </optgroup>
+                        <optgroup label="Metals & Gold">
+                            <option value="XAUUSD" data-pipval="10">XAU/USD (Gold - $10/pip [0.10 move])</option>
+                            <option value="XAGUSD" data-pipval="50">XAG/USD (Silver - $50/pip)</option>
+                        </optgroup>
+                        <optgroup label="Custom">
+                            <option value="CUSTOM" data-pipval="10">Custom Pip Value</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="risk-mode">Risk Input Mode</label>
+                    <select id="risk-mode" onchange="toggleRiskMode()">
+                        <option value="usd">Fixed Risk Amount ($ USD)</option>
+                        <option value="percent">Account Balance &amp; Risk (%)</option>
+                    </select>
+                </div>
+
+                <div id="usd-risk-group" class="form-group">
+                    <label for="risk-amount">Risk Amount (USD)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="risk-amount" value="50" min="0.1" step="any" oninput="calculateLotSize()">
+                        <span class="input-suffix">USD</span>
+                    </div>
+                    <div class="presets">
+                        <button type="button" class="preset-btn" onclick="setVal('risk-amount', 10, calculateLotSize)">$10</button>
+                        <button type="button" class="preset-btn" onclick="setVal('risk-amount', 25, calculateLotSize)">$25</button>
+                        <button type="button" class="preset-btn" onclick="setVal('risk-amount', 50, calculateLotSize)">$50</button>
+                        <button type="button" class="preset-btn" onclick="setVal('risk-amount', 100, calculateLotSize)">$100</button>
+                        <button type="button" class="preset-btn" onclick="setVal('risk-amount', 250, calculateLotSize)">$250</button>
+                    </div>
+                </div>
+
+                <div id="percent-risk-group" style="display: none;">
+                    <div class="form-group">
+                        <label for="account-balance">Account Balance (USD)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="account-balance" value="5000" min="1" step="any" oninput="calculateLotSize()">
+                            <span class="input-suffix">USD</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="risk-percent">Risk Percentage (%)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="risk-percent" value="1" min="0.01" max="100" step="0.1" oninput="calculateLotSize()">
+                            <span class="input-suffix">%</span>
+                        </div>
+                        <div class="presets">
+                            <button type="button" class="preset-btn" onclick="setVal('risk-percent', 0.5, calculateLotSize)">0.5%</button>
+                            <button type="button" class="preset-btn" onclick="setVal('risk-percent', 1, calculateLotSize)">1%</button>
+                            <button type="button" class="preset-btn" onclick="setVal('risk-percent', 2, calculateLotSize)">2%</button>
+                            <button type="button" class="preset-btn" onclick="setVal('risk-percent', 3, calculateLotSize)">3%</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="sl-pips">Stop Loss (SL) in Pips</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="sl-pips" value="20" min="0.1" step="any" oninput="calculateLotSize()">
+                        <span class="input-suffix">PIPS</span>
+                    </div>
+                    <div class="presets">
+                        <button type="button" class="preset-btn" onclick="setVal('sl-pips', 10, calculateLotSize)">10</button>
+                        <button type="button" class="preset-btn" onclick="setVal('sl-pips', 15, calculateLotSize)">15</button>
+                        <button type="button" class="preset-btn" onclick="setVal('sl-pips', 20, calculateLotSize)">20</button>
+                        <button type="button" class="preset-btn" onclick="setVal('sl-pips', 30, calculateLotSize)">30</button>
+                        <button type="button" class="preset-btn" onclick="setVal('sl-pips', 50, calculateLotSize)">50</button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="pip-value">Pip Value per Standard Lot (1.00 Lot)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="pip-value" value="10" min="0.01" step="any" oninput="calculateLotSize()">
+                        <span class="input-suffix">USD / Pip</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>Calculated Position Size</span></div>
+
+                <div class="result-hero">
+                    <div class="result-value" id="lot-result-val">0.25</div>
+                    <div class="result-label" style="margin-top: 0.35rem; margin-bottom: 0.15rem;">Recommended Lot Size</div>
+                    <div class="result-sub">Standard Lots (100,000 units)</div>
+                    <div style="margin-top: 0.9rem;">
+                        <button class="copy-btn" onclick="copyText('lot-result-val', this)">Copy Lot</button>
+                    </div>
+                </div>
+
+                <div class="stats-list">
+                    <div class="stat-row"><span class="stat-name">Total Money at Risk</span><span class="stat-val val-red" id="res-money-risk">$50.00</span></div>
+                    <div class="stat-row"><span class="stat-name">Mini Lots (0.10)</span><span class="stat-val" id="res-mini-lots">2.50 Lots</span></div>
+                    <div class="stat-row"><span class="stat-name">Micro Lots (0.01)</span><span class="stat-val" id="res-micro-lots">25.0 Lots</span></div>
+                    <div class="stat-row"><span class="stat-name">Position Units</span><span class="stat-val" id="res-units">25,000 Units</span></div>
+                    <div class="stat-row"><span class="stat-name">Value Per Pip (at this lot)</span><span class="stat-val val-gold" id="res-actual-pipval">$2.50 / pip</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 2: R:R CALCULATOR -->
+    <section id="rr-tab" class="view-panel">
+        <div class="calc-grid">
+            <div class="card">
+                <div class="card-title"><span>Pip Distance Inputs</span></div>
+                <div class="form-group">
+                    <label for="rr-sl-pips">Stop Loss (Loss Pips)</label>
+                    <div class="input-wrapper"><input type="number" id="rr-sl-pips" value="20" min="0.1" step="any" oninput="calculateRR()"><span class="input-suffix">PIPS</span></div>
+                </div>
+                <div class="form-group">
+                    <label for="rr-tp-pips">Take Profit (Profit Pips)</label>
+                    <div class="input-wrapper"><input type="number" id="rr-tp-pips" value="60" min="0.1" step="any" oninput="calculateRR()"><span class="input-suffix">PIPS</span></div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="rr-lot-size">Lot Size (Optional - for $ projection)</label>
+                    <div class="input-wrapper"><input type="number" id="rr-lot-size" value="0.25" min="0.01" step="0.01" oninput="calculateRR()"><span class="input-suffix">LOTS</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>Risk : Reward Analysis</span></div>
+                <div class="result-hero">
+                    <div class="result-label">Risk to Reward Ratio</div>
+                    <div class="result-value" id="rr-ratio-val" style="color: var(--accent-green);">1 : 3.00</div>
+                    <div class="result-sub" id="rr-quality-text">Strong Setup (Favorable R:R)</div>
+                </div>
+                <div class="stats-list">
+                    <div class="stat-row"><span class="stat-name">Breakeven Win Rate Needed</span><span class="stat-val val-gold" id="rr-winrate">25.0%</span></div>
+                    <div class="stat-row"><span class="stat-name">Potential Loss (at $10/pip std)</span><span class="stat-val val-red" id="rr-loss-usd">-$50.00</span></div>
+                    <div class="stat-row"><span class="stat-name">Potential Profit (at $10/pip std)</span><span class="stat-val val-green" id="rr-profit-usd">+$150.00</span></div>
+                </div>
+                <div class="rr-bar-container">
+                    <div class="rr-bar-labels"><span class="val-red" id="rr-bar-risk-lbl">Risk (25%)</span><span class="val-green" id="rr-bar-reward-lbl">Reward (75%)</span></div>
+                    <div class="rr-bar"><div class="rr-risk-fill" id="rr-risk-bar" style="width: 25%;"></div><div class="rr-reward-fill" id="rr-reward-bar" style="width: 75%;"></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 3: TP / SL GENERATOR -->
+    <section id="tpsl-tab" class="view-panel">
+        <div class="calc-grid">
+            <div class="card">
+                <div class="card-title"><span>Price Level Settings</span></div>
+                <div class="form-group">
+                    <label>Trade Direction</label>
+                    <div class="direction-toggle">
+                        <button type="button" class="dir-btn buy active" id="btn-buy" onclick="setDirection('BUY')">BUY (Long)</button>
+                        <button type="button" class="dir-btn sell" id="btn-sell" onclick="setDirection('SELL')">SELL (Short)</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="tpsl-instrument">Instrument Type (Pip Decimal Scale)</label>
+                    <select id="tpsl-instrument" onchange="calculateTPSL()">
+                        <option value="0.0001" data-decimals="5">Standard Forex (EURUSD, GBPUSD - 0.0001)</option>
+                        <option value="0.01" data-decimals="3">JPY Pairs (USDJPY, GBPJPY - 0.01)</option>
+                        <option value="0.1" data-decimals="2">Gold / XAUUSD (1 Pip = 0.10)</option>
+                        <option value="1" data-decimals="2">Indices (US30, NAS100 - 1.00)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="entry-price">Entry Price</label>
+                    <div class="input-wrapper"><input type="number" id="entry-price" value="1.08500" step="any" oninput="calculateTPSL()"><span class="input-suffix">PRICE</span></div>
+                </div>
+                <div class="form-group">
+                    <label for="tpsl-sl-pips">Stop Loss Distance (Pips)</label>
+                    <div class="input-wrapper"><input type="number" id="tpsl-sl-pips" value="20" min="0.1" step="any" oninput="calculateTPSL()"><span class="input-suffix">PIPS</span></div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="target-rr">Target Risk:Reward Ratio (1 : X)</label>
+                    <div class="input-wrapper"><input type="number" id="target-rr" value="3" min="0.1" step="0.1" oninput="calculateTPSL()"><span class="input-suffix">R:R</span></div>
+                    <div class="presets">
+                        <button type="button" class="preset-btn" onclick="setVal('target-rr', 1.5, calculateTPSL)">1:1.5</button>
+                        <button type="button" class="preset-btn" onclick="setVal('target-rr', 2, calculateTPSL)">1:2</button>
+                        <button type="button" class="preset-btn" onclick="setVal('target-rr', 3, calculateTPSL)">1:3</button>
+                        <button type="button" class="preset-btn" onclick="setVal('target-rr', 4, calculateTPSL)">1:4</button>
+                        <button type="button" class="preset-btn" onclick="setVal('target-rr', 5, calculateTPSL)">1:5</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>Generated Order Levels</span></div>
+                <div class="stats-list" style="margin-bottom: 1.25rem;">
+                    <div class="stat-row" style="border-color: rgba(226, 232, 240, 0.35); background: rgba(226, 232, 240, 0.06);">
+                        <div><div class="stat-name">Take Profit (TP) Price</div><div style="font-size: 0.75rem; color: var(--accent-green);" id="gen-tp-pips">+60.0 Pips</div></div>
+                        <div style="display: flex; align-items: center;"><span class="stat-val val-green" style="font-size: 1.35rem;" id="gen-tp-price">1.09100</span><button class="copy-btn" onclick="copyText('gen-tp-price', this)">Copy</button></div>
+                    </div>
+                    <div class="stat-row">
+                        <div><div class="stat-name">Entry Price</div><div style="font-size: 0.75rem; color: var(--text-secondary);" id="gen-dir-label">BUY Execution</div></div>
+                        <span class="stat-val" style="font-size: 1.15rem;" id="gen-entry-display">1.08500</span>
+                    </div>
+                    <div class="stat-row" style="border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.06);">
+                        <div><div class="stat-name">Stop Loss (SL) Price</div><div style="font-size: 0.75rem; color: var(--accent-red-bright);" id="gen-sl-pips">-20.0 Pips</div></div>
+                        <div style="display: flex; align-items: center;"><span class="stat-val val-red" style="font-size: 1.35rem;" id="gen-sl-price">1.08300</span><button class="copy-btn" onclick="copyText('gen-sl-price', this)">Copy</button></div>
+                    </div>
+                </div>
+                <div class="result-hero" style="padding: 1rem; margin-bottom: 0.9rem;">
+                    <div class="result-label">Target Distance Summary</div>
+                    <div style="font-size: 0.9rem; color: var(--text-primary); margin-top: 0.25rem;" id="gen-summary-text">Risking <strong>20 pips</strong> to gain <strong>60 pips</strong> (1:3 R:R)</div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: space-between; align-items: center;">
+                    <div class="presets" style="margin-top: 0;">
+                        <button type="button" class="preset-btn" onclick="applyRiskProfile('conservative')">Conservative (0.5%)</button>
+                        <button type="button" class="preset-btn" onclick="applyRiskProfile('moderate')">Moderate (1%)</button>
+                        <button type="button" class="preset-btn" onclick="applyRiskProfile('aggressive')">Aggressive (2%)</button>
+                    </div>
+                    <button type="button" class="copy-btn" onclick="copySignalSummary(this)">Copy Signal</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 4: YEARLY TRADING PLAN -->
+    <section id="yearly-tab" class="view-panel">
+        <div class="section-header">
+            <div>
+                <h2>Yearly Trading Plan</h2>
+                <p>Continuous monthly rollover • Months 1–3: <strong id="hdr-pct-m1-3">2%/day</strong> • Months 4–12: <strong id="hdr-pct-m4-12">4%/day</strong> • USD &amp; USC support</p>
+            </div>
+            <span class="pill-badge">12-Month Timeline</span>
+        </div>
+
+        <div class="plan-controls-card">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="plan-account-model">Account Model</label>
+                <select id="plan-account-model" onchange="onAccountModelChange()">
+                    <option value="USD">USD Account ($)</option>
+                    <option value="USC">USC Cent Account (1 USD = 100 USC)</option>
+                </select>
+                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.45rem;" id="model-hint">
+                    Standard USD balance &amp; targets.
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="plan-start-capital" id="start-capital-label">Starting Balance (USD)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="plan-start-capital" value="100" min="1" step="any" oninput="generateYearlyPlan()">
+                    <span class="input-suffix" id="start-capital-suffix">USD</span>
+                </div>
+                <div class="presets">
+                    <button type="button" class="preset-btn" onclick="setVal('plan-start-capital', 100, generateYearlyPlan)">100</button>
+                    <button type="button" class="preset-btn" onclick="setVal('plan-start-capital', 500, generateYearlyPlan)">500</button>
+                    <button type="button" class="preset-btn" onclick="setVal('plan-start-capital', 1000, generateYearlyPlan)">1,000</button>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="plan-default-days">Default Days / Month</label>
+                <div class="input-wrapper">
+                    <input type="number" id="plan-default-days" value="25" min="1" max="31" step="1" oninput="applyDefaultDaysToAll()">
+                    <span class="input-suffix">DAYS</span>
+                </div>
+                <div class="presets">
+                    <button type="button" class="preset-btn" onclick="setDefaultDays(20)">20d</button>
+                    <button type="button" class="preset-btn" onclick="setDefaultDays(22)">22d</button>
+                    <button type="button" class="preset-btn" onclick="setDefaultDays(25)">25d</button>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="plan-pct-m1-3">Months 1–3 Daily Target (%)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="plan-pct-m1-3" value="2" min="0" max="100" step="0.1" oninput="generateYearlyPlan(true)">
+                    <span class="input-suffix">%/DAY</span>
+                </div>
+                <div class="presets">
+                    <button type="button" class="preset-btn" onclick="setVal('plan-pct-m1-3', 1, () => generateYearlyPlan(true))">1%</button>
+                    <button type="button" class="preset-btn" onclick="setVal('plan-pct-m1-3', 2, () => generateYearlyPlan(true))">2%</button>
+                    <button type="button" class="preset-btn" onclick="setVal('plan-pct-m1-3', 3, () => generateYearlyPlan(true))">3%</button>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="plan-pct-m4-12">Months 4–12 Daily Target (%)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="plan-pct-m4-12" value="4" min="0" max="100" step="0.1" oninput="generateYearlyPlan(true)">
+                    <span class="input-suffix">%/DAY</span>
+                </div>
+                <div class="presets">
+                    <button type="button" class="preset-btn" onclick="setVal('plan-pct-m4-12', 3, () => generateYearlyPlan(true))">3%</button>
+                    <button type="button" class="preset-btn" onclick="setVal('plan-pct-m4-12', 4, () => generateYearlyPlan(true))">4%</button>
+                    <button type="button" class="preset-btn" onclick="setVal('plan-pct-m4-12', 5, () => generateYearlyPlan(true))">5%</button>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="plan-compound-mode">Calculation Mode</label>
+                <select id="plan-compound-mode" onchange="generateYearlyPlan()">
+                    <option value="simple_rollover" selected>Simple Daily Sum (Rollover Monthly)</option>
+                    <option value="daily_compound">Daily Compounding (Rollover Monthly)</option>
+                </select>
+                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.45rem;">
+                    Each month starts from the previous month's ending balance.
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>USD Equivalent (Summary)</label>
+                <div class="stat-row" style="padding: 0.52rem 0.75rem;">
+                    <span class="stat-name" style="font-size: 0.78rem;">End in USD</span>
+                    <span class="stat-val val-gold" id="sum-final-usd">$0.00</span>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="plan-withdraw-pct">Monthly Profit Withdrawal (%)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="plan-withdraw-pct" value="0" min="0" max="100" step="5" oninput="generateYearlyPlan()">
+                    <span class="input-suffix">%</span>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="plan-lkr-rate">LKR Estimate Rate (Optional)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="plan-lkr-rate" value="300" min="1" step="any" oninput="generateYearlyPlan()">
+                    <span class="input-suffix">LKR/USD</span>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.35rem;">
+                    Est. End: <strong style="color:#fbbf24;" id="sum-final-lkr">LKR 0</strong>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Table Actions</label>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.4rem;">
+                    <button type="button" class="mini-btn" onclick="exportYearlyCSV()">Export CSV</button>
+                    <button type="button" class="mini-btn" onclick="window.print()">Print / PDF</button>
+                </div>
+                <button type="button" class="mini-btn" style="margin-top:0.4rem;" onclick="resetPlanSaved()">Reset Saved Plan</button>
+            </div>
+        </div>
+
+        <div class="plan-summary-strip">
+            <div class="summary-box">
+                <div class="s-label">Starting Balance</div>
+                <div class="s-val" id="sum-initial">$100.00</div>
+            </div>
+            <div class="summary-box">
+                <div class="s-label">Total Trading Days</div>
+                <div class="s-val val-gold" id="sum-total-days">300 Days</div>
+            </div>
+            <div class="summary-box">
+                <div class="s-label">Total Year Profit</div>
+                <div class="s-val val-green" id="sum-total-profit">+$0.00</div>
+            </div>
+            <div class="summary-box" style="border-color: rgba(239, 68, 68, 0.36);">
+                <div class="s-label">Ending Balance (Month 12)</div>
+                <div class="s-val" style="color: var(--accent-primary);" id="sum-final">$0.00</div>
+            </div>
+        </div>
+
+        <div class="calc-grid" style="margin-bottom: 1.35rem;">
+            <div class="card" style="margin-bottom: 0;">
+                <div class="card-title" style="margin-bottom: 0.75rem;"><span id="yearly-chart-title">12-Month Balance Growth Chart</span></div>
+                <svg id="yearly-growth-chart" viewBox="0 0 860 210" style="width:100%; height:auto; display:block; background:#0d121b; border-radius:0.65rem; border:1px solid rgba(255,255,255,0.06);"></svg>
+            </div>
+            <div class="card" style="margin-bottom: 0;">
+                <div class="card-title" style="margin-bottom: 0.75rem;"><span>12-Month USD Equivalent Chart (from USC)</span></div>
+                <svg id="yearly-usd-growth-chart" viewBox="0 0 860 210" style="width:100%; height:auto; display:block; background:#0d121b; border-radius:0.65rem; border:1px solid rgba(255,255,255,0.06);"></svg>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Daily %</th>
+                            <th>Daily Target</th>
+                            <th>Trading Days</th>
+                            <th>Starting Balance</th>
+                            <th>Withdrawn</th>
+                            <th>Monthly Profit</th>
+                            <th>Ending Balance</th>
+                            <th>End (USD)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="yearly-plan-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 5: RISK TOOLS (MARGIN, DRAWDOWN RECOVERY, PARTIAL TP) -->
+    <section id="tools-tab" class="view-panel">
+        <div class="calc-grid">
+            <div class="card">
+                <div class="card-title"><span>Margin &amp; Leverage Calculator</span></div>
+                <div class="form-group">
+                    <label for="margin-lots">Position Size (Standard Lots)</label>
+                    <div class="input-wrapper"><input type="number" id="margin-lots" value="1.00" min="0.01" step="0.01" oninput="calculateRiskTools()"><span class="input-suffix">LOTS</span></div>
+                </div>
+                <div class="form-group">
+                    <label for="margin-price">Asset Price (USD)</label>
+                    <div class="input-wrapper"><input type="number" id="margin-price" value="1.0850" min="0.0001" step="any" oninput="calculateRiskTools()"><span class="input-suffix">USD</span></div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="margin-leverage">Leverage (1 : X)</label>
+                    <select id="margin-leverage" onchange="calculateRiskTools()">
+                        <option value="50">1:50</option>
+                        <option value="100" selected>1:100</option>
+                        <option value="200">1:200</option>
+                        <option value="500">1:500</option>
+                    </select>
+                </div>
+                <div class="stats-list" style="margin-top: 1.1rem;">
+                    <div class="stat-row"><span class="stat-name">Required Margin</span><span class="stat-val val-gold" id="res-req-margin">$1,085.00</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>Drawdown Recovery Calculator</span></div>
+                <div class="form-group">
+                    <label for="dd-percent">Account Drawdown (%)</label>
+                    <div class="input-wrapper"><input type="number" id="dd-percent" value="20" min="1" max="99" step="1" oninput="calculateRiskTools()"><span class="input-suffix">%</span></div>
+                </div>
+                <div class="stats-list">
+                    <div class="stat-row"><span class="stat-name">Gain Needed to Recover</span><span class="stat-val val-green" id="res-dd-recovery">+25.0%</span></div>
+                </div>
+
+                <div class="card-title" style="margin-top: 1.4rem;"><span>Partial TP Split (TP1 / TP2 / TP3)</span></div>
+                <div class="form-group" style="margin-bottom: 0.6rem;">
+                    <label for="ptp-lots">Total Position (Lots)</label>
+                    <div class="input-wrapper"><input type="number" id="ptp-lots" value="1.00" min="0.01" step="0.01" oninput="calculateRiskTools()"><span class="input-suffix">LOTS</span></div>
+                </div>
+                <div class="stats-list">
+                    <div class="stat-row"><span class="stat-name">TP1 (50% • 1:1R)</span><span class="stat-val" id="res-ptp-1">0.50 Lots</span></div>
+                    <div class="stat-row"><span class="stat-name">TP2 (30% • 1:2R)</span><span class="stat-val" id="res-ptp-2">0.30 Lots</span></div>
+                    <div class="stat-row"><span class="stat-name">TP3 Runner (20% • 1:3R)</span><span class="stat-val val-green" id="res-ptp-3">0.20 Lots</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 6: ECONOMICS NEWS CALENDAR (USD, CAD, JPY) -->
+    <section id="news-tab" class="view-panel">
+        <div class="section-header">
+            <div>
+                <h2>Economics News Calendar</h2>
+                <p>High-impact releases for <strong>USD, CAD, JPY</strong> • Timezone: <strong>Asia/Colombo (+05:30)</strong></p>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                <select id="news-month-select" onchange="onNewsMonthChange()" style="width:auto; padding:0.32rem 0.65rem; font-size:0.78rem; border-radius:0.45rem;">
+                    <option value="ALL">All Months</option>
+                    <option value="01">January</option>
+                    <option value="02">February</option>
+                    <option value="03">March</option>
+                    <option value="04">April</option>
+                    <option value="05">May</option>
+                    <option value="06">June</option>
+                    <option value="07">July</option>
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+                <button type="button" class="preset-btn" onclick="setNewsFilter('ALL')">ALL</button>
+                <button type="button" class="preset-btn" onclick="setNewsFilter('USD')">USD</button>
+                <button type="button" class="preset-btn" onclick="setNewsFilter('CAD')">CAD</button>
+                <button type="button" class="preset-btn" onclick="setNewsFilter('JPY')">JPY</button>
+                <button type="button" class="copy-btn" onclick="loadNewsFeed()">Refresh Feed</button>
+            </div>
+        </div>
+
+        <div class="plan-summary-strip" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="summary-box">
+                <div class="s-label">USD Bias</div>
+                <div class="s-val val-gold" id="bias-usd">Neutral</div>
+            </div>
+            <div class="summary-box">
+                <div class="s-label">CAD Bias</div>
+                <div class="s-val" id="bias-cad">Neutral</div>
+            </div>
+            <div class="summary-box">
+                <div class="s-label">JPY Bias</div>
+                <div class="s-val" id="bias-jpy">Neutral</div>
+            </div>
+        </div>
+
+        <div style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:0.85rem;" id="news-status-text">
+            Using cached/sample high-impact schedule (Market closed / fallback active).
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time (+05:30)</th>
+                            <th>Currency</th>
+                            <th>Event</th>
+                            <th>Impact</th>
+                            <th>Forecast</th>
+                            <th>Actual</th>
+                            <th>Bias</th>
+                        </tr>
+                    </thead>
+                    <tbody id="news-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 7: AFTER NEWS MOVEMENT (XAU/USD +5m AUTO-ANALYZER) -->
+    <section id="afternews-tab" class="view-panel">
+        <div class="section-header">
+            <div>
+                <h2>After News Movement (XAU/USD • +5m Auto)</h2>
+                <p>100% Automatic post-news Gold direction analyzer — runs <strong>ONLY</strong> on High-Impact news; otherwise shows <strong>NO EVENT</strong></p>
+            </div>
+            <span class="pill-badge" id="anm-timer-badge">Auto Engine: Ready</span>
+        </div>
+
+        <div class="calc-grid">
+            <div class="card">
+                <div class="card-title"><span>Auto Feed Telemetry</span></div>
+                <div class="stats-list">
+                    <div class="stat-row"><span class="stat-name">High-Impact Trigger</span><span class="stat-val val-gold" id="anm-trigger-event">NO EVENT</span></div>
+                    <div class="stat-row"><span class="stat-name">Data Source Mode</span><span class="stat-val val-gold" id="anm-source-mode">API / Feed Sync</span></div>
+                    <div class="stat-row"><span class="stat-name">Snapshot Price (T0)</span><span class="stat-val" id="anm-t0-val">NO EVENT</span></div>
+                    <div class="stat-row"><span class="stat-name">Current / +5m Price</span><span class="stat-val" id="anm-t5-val">NO EVENT</span></div>
+                    <div class="stat-row"><span class="stat-name">Noise Threshold</span><span class="stat-val">$1.50 (Auto)</span></div>
+                </div>
+                <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                    <button type="button" class="mini-btn" onclick="syncAndAnalyzeNow()">Sync &amp; Analyze Now</button>
+                    <button type="button" class="mini-btn" onclick="armNextNewsAutoWindow()">Arm Next News (+5m)</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>Auto-Detected Gold Direction</span></div>
+                <div class="result-hero">
+                    <div class="result-label">Post-News Signal (XAU/USD)</div>
+                    <div class="result-value" id="anm-direction-val" style="color:var(--text-secondary);">NO EVENT</div>
+                    <div class="result-sub" id="anm-delta-sub">No High-Impact event detected today</div>
+                </div>
+                <div class="stats-list">
+                    <div class="stat-row"><span class="stat-name">USD News Cross-Check</span><span class="stat-val val-gold" id="anm-usd-crosscheck">Neutral</span></div>
+                    <div class="stat-row"><span class="stat-name">Move Confirmation</span><span class="stat-val" id="anm-confirm-val">NO EVENT</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 8: DAILY TARGET TRACKER (DYNAMIC PACE REBALANCER & 4% MAX LOSS GUARD) -->
+    <section id="dailytracker-tab" class="view-panel">
+        <div class="section-header">
+            <div>
+                <h2>Daily Target Tracker &amp; Risk Guard</h2>
+                <p>Dynamic monthly pace rebalancer • Auto-calculates next day's required target after Profit or Loss • Default Max Daily Loss: <strong>4%</strong></p>
+            </div>
+            <span class="pill-badge" id="dt-status-badge">Active Tracker</span>
+        </div>
+
+        <div class="plan-controls-card dt-controls-grid" style="align-items: start; gap: 1.1rem;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="dt-account-model" style="min-height: 1.25rem;">Account Currency</label>
+                <select id="dt-account-model" onchange="onDtModelChange()" style="height: 44px;">
+                    <option value="USD">USD ($)</option>
+                    <option value="USC">USC (Cent)</option>
+                </select>
+                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.35rem;">
+                    Select USD or USC account
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="dt-start-balance" style="min-height: 1.25rem;">Account Balance</label>
+                <div class="input-wrapper">
+                    <input type="number" id="dt-start-balance" value="100" min="0.01" step="any" oninput="recalcDailyTracker()" style="height: 44px; padding-right: 3.4rem;">
+                    <span class="input-suffix" id="dt-curr-suffix-1">USD</span>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.35rem;">
+                    Starting capital for the month
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="dt-max-loss-pct" style="min-height: 1.25rem;">Max Daily Loss (%)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="dt-max-loss-pct" value="4" min="0.1" max="100" step="0.1" oninput="recalcDailyTracker()" style="height: 44px; padding-right: 4.5rem;">
+                    <span class="input-suffix">% / DAY</span>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--accent-red-bright); margin-top: 0.35rem;">
+                    Max Loss Today: <strong id="dt-max-loss-amt-hint">$4.00</strong>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="dt-monthly-target" style="min-height: 1.25rem;">Monthly Target</label>
+                <div class="input-wrapper">
+                    <input type="number" id="dt-monthly-target" value="50" min="0.01" step="any" oninput="recalcDailyTracker()" style="height: 44px; padding-right: 3.4rem;">
+                    <span class="input-suffix" id="dt-curr-suffix-2">USD</span>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.35rem;">
+                    Total profit goal for the month
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="dt-total-days" style="min-height: 1.25rem;">Trading Days</label>
+                <div class="input-wrapper">
+                    <input type="number" id="dt-total-days" value="25" min="1" max="31" step="1" oninput="recalcDailyTracker()" style="height: 44px; padding-right: 3.8rem;">
+                    <span class="input-suffix">DAYS</span>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.35rem;">
+                    Active trading days in month
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label style="min-height: 1.25rem;">Tracker Actions</label>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
+                    <button type="button" class="mini-btn" style="height: 44px; white-space: nowrap;" onclick="undoLastDailyEntry()">Undo Last</button>
+                    <button type="button" class="mini-btn" style="height: 44px; white-space: nowrap;" onclick="resetDailyTracker()">Reset Month</button>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.35rem;">
+                    Manage logged entries
+                </div>
+            </div>
+        </div>
+
+        <div class="plan-summary-strip">
+            <div class="summary-box">
+                <div class="s-label">Current Balance</div>
+                <div class="s-val" id="dt-sum-balance">$100.00</div>
+            </div>
+            <div class="summary-box">
+                <div class="s-label">Remaining Monthly Target</div>
+                <div class="s-val val-green" id="dt-sum-rem-target">$50.00</div>
+            </div>
+            <div class="summary-box">
+                <div class="s-label">Remaining Days</div>
+                <div class="s-val val-gold" id="dt-sum-rem-days">25 Days</div>
+            </div>
+            <div class="summary-box" style="border-color: rgba(248, 113, 113, 0.45);">
+                <div class="s-label">Today's Max Loss Limit (4%)</div>
+                <div class="s-val val-red" id="dt-sum-max-loss">$4.00</div>
+            </div>
+        </div>
+
+        <div class="calc-grid" style="margin-bottom: 1.35rem;">
+            <div class="card">
+                <div class="card-title"><span>Next Trading Day Target (Auto Rebalanced)</span></div>
+                <div class="result-hero" style="margin-bottom: 1rem;">
+                    <div class="result-label" id="dt-next-day-label">Day 1 Required Target</div>
+                    <div class="result-value" id="dt-next-day-target" style="color: var(--accent-primary);">$2.00</div>
+                    <div class="result-sub" id="dt-next-day-sub">2.00% of current balance • 25 days left</div>
+                </div>
+                <div class="stats-list">
+                    <div class="stat-row">
+                        <span class="stat-name">Net Profit / Loss So Far</span>
+                        <span class="stat-val" id="dt-net-pnl">$0.00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-name">Monthly Target Progress</span>
+                        <span class="stat-val val-gold" id="dt-progress-pct">0.0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>Log Today's Result (Profit or Loss)</span></div>
+                <div class="form-group">
+                    <label>Result Type</label>
+                    <div class="direction-toggle">
+                        <button type="button" class="dir-btn buy active" id="dt-btn-profit" onclick="setDtEntryType('PROFIT')">+ PROFIT</button>
+                        <button type="button" class="dir-btn sell" id="dt-btn-loss" onclick="setDtEntryType('LOSS')">- LOSS</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="dt-entry-amount">Today's Profit / Loss Amount</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="dt-entry-amount" placeholder="e.g. 2.50" min="0.01" step="any">
+                        <span class="input-suffix" id="dt-curr-suffix-3">USD</span>
+                    </div>
+                </div>
+                <div id="dt-loss-warning" style="display:none; background: var(--accent-red-bg); border: 1px solid var(--accent-red-bright); color: var(--accent-red-bright); padding: 0.65rem 0.85rem; border-radius: 0.55rem; font-size: 0.8rem; margin-bottom: 0.9rem;">
+                    Warning: Entered loss exceeds your daily max loss limit!
+                </div>
+                <button type="button" class="tab-btn active" style="width:100%; padding: 0.85rem;" onclick="logDailyResult()">
+                    Add Day Result &amp; Recalculate Next Day
+                </button>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day #</th>
+                            <th>Type</th>
+                            <th>Result (P/L)</th>
+                            <th>New Balance</th>
+                            <th>Remaining Target</th>
+                            <th>Next Day Target</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dt-history-tbody">
+                        <tr><td colspan="6" style="text-align:center; color:var(--text-secondary); font-family:'Inter',sans-serif;">No trading days logged yet. Enter today's profit or loss above.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        DFX PipLab • Forex Risk Management &amp; Rollover Planning
+    </footer>
+</div>
+
+<script>
+    function getDailyRates() {
+        const m13El = document.getElementById('plan-pct-m1-3');
+        const m412El = document.getElementById('plan-pct-m4-12');
+        const pct13 = Math.max(0, parseFloat(m13El ? m13El.value : 2) || 0);
+        const pct412 = Math.max(0, parseFloat(m412El ? m412El.value : 4) || 0);
+        return { pct13, pct412 };
+    }
+
+    let tradeDirection = 'BUY';
+    const monthDays = Array(12).fill(25);
+
+    function showMainMenu() {
+        document.querySelectorAll('.view-panel').forEach(p => {
+            p.classList.remove('active');
+            p.style.display = 'none';
+        });
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        const menu = document.getElementById('menu-view');
+        menu.classList.add('active');
+        menu.style.display = 'block';
+    }
+
+    function openTab(tabId, btnId) {
+        document.querySelectorAll('.view-panel').forEach(p => {
+            p.classList.remove('active');
+            p.style.display = 'none';
+        });
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        const target = document.getElementById(tabId);
+        target.classList.add('active');
+        target.style.display = 'block';
+        if (btnId) document.getElementById(btnId).classList.add('active');
+        if (tabId === 'news-tab') {
+            renderNewsTable();
+        }
+    }
+
+    function setVal(id, value, callback) {
+        document.getElementById(id).value = value;
+        if (callback) callback();
+    }
+
+    function formatUSD(num) {
+        return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatMoney(num, model) {
+        const formatted = num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return model === 'USC' ? formatted + ' USC' : '$' + formatted;
+    }
+
+    function onAccountModelChange() {
+        const model = document.getElementById('plan-account-model').value;
+        const label = document.getElementById('start-capital-label');
+        const suffix = document.getElementById('start-capital-suffix');
+        const hint = document.getElementById('model-hint');
+        const input = document.getElementById('plan-start-capital');
+        const currentVal = parseFloat(input.value) || 0;
+
+        if (model === 'USC') {
+            label.innerText = 'Starting Balance (USC)';
+            suffix.innerText = 'USC';
+            hint.innerText = 'Cent account: 100 USC = $1.00 USD.';
+            if (currentVal > 0 && currentVal <= 5000) {
+                input.value = currentVal * 100;
+            }
+        } else {
+            label.innerText = 'Starting Balance (USD)';
+            suffix.innerText = 'USD';
+            hint.innerText = 'Standard USD balance & targets.';
+            if (currentVal >= 10000) {
+                input.value = currentVal / 100;
+            }
+        }
+        generateYearlyPlan();
+    }
+
+    function copyText(elementId, btn) {
+        const text = document.getElementById(elementId).innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const orig = btn.innerText;
+            btn.innerText = 'Copied!';
+            btn.style.borderColor = '#e2e8f0';
+            btn.style.color = '#e2e8f0';
+            setTimeout(() => {
+                btn.innerText = orig;
+                btn.style.borderColor = '';
+                btn.style.color = '';
+            }, 1500);
+        });
+    }
+
+    function onPairChange() {
+        const select = document.getElementById('pair-select');
+        const selectedOption = select.options[select.selectedIndex];
+        document.getElementById('pip-value').value = selectedOption.getAttribute('data-pipval');
+        calculateLotSize();
+    }
+
+    function toggleRiskMode() {
+        const mode = document.getElementById('risk-mode').value;
+        document.getElementById('usd-risk-group').style.display = mode === 'usd' ? 'block' : 'none';
+        document.getElementById('percent-risk-group').style.display = mode === 'percent' ? 'block' : 'none';
+        calculateLotSize();
+    }
+
+    function calculateLotSize() {
+        const mode = document.getElementById('risk-mode').value;
+        let riskUSD = 0;
+
+        if (mode === 'usd') {
+            riskUSD = parseFloat(document.getElementById('risk-amount').value) || 0;
+        } else {
+            const balance = parseFloat(document.getElementById('account-balance').value) || 0;
+            const percent = parseFloat(document.getElementById('risk-percent').value) || 0;
+            riskUSD = balance * (percent / 100);
+        }
+
+        const slPips = parseFloat(document.getElementById('sl-pips').value) || 0;
+        const pipValue = parseFloat(document.getElementById('pip-value').value) || 10;
+
+        if (slPips <= 0 || pipValue <= 0) {
+            document.getElementById('lot-result-val').innerText = '0.00';
+            return;
+        }
+
+        const exactLots = riskUSD / (slPips * pipValue);
+        document.getElementById('lot-result-val').innerText = exactLots.toFixed(2);
+        document.getElementById('res-money-risk').innerText = formatUSD(riskUSD);
+        document.getElementById('res-mini-lots').innerText = (exactLots * 10).toFixed(2) + ' Lots';
+        document.getElementById('res-micro-lots').innerText = (exactLots * 100).toFixed(1) + ' Lots';
+        document.getElementById('res-units').innerText = Math.round(exactLots * 100000).toLocaleString() + ' Units';
+        document.getElementById('res-actual-pipval').innerText = '$' + (exactLots * pipValue).toFixed(2) + ' / pip';
+    }
+
+    function calculateRR() {
+        const slPips = parseFloat(document.getElementById('rr-sl-pips').value) || 0;
+        const tpPips = parseFloat(document.getElementById('rr-tp-pips').value) || 0;
+        const lots = parseFloat(document.getElementById('rr-lot-size').value) || 0;
+
+        if (slPips <= 0) {
+            document.getElementById('rr-ratio-val').innerText = '1 : 0.00';
+            return;
+        }
+
+        const ratio = tpPips / slPips;
+        const breakevenWinRate = (1 / (1 + ratio)) * 100;
+        const totalPips = slPips + tpPips;
+        const riskPct = totalPips > 0 ? ((slPips / totalPips) * 100).toFixed(0) : 50;
+        const rewardPct = totalPips > 0 ? (100 - riskPct) : 50;
+
+        const qualityEl = document.getElementById('rr-quality-text');
+        const ratioValEl = document.getElementById('rr-ratio-val');
+        if (ratio >= 2) {
+            qualityEl.innerText = 'Strong Setup (Favorable R:R)';
+            ratioValEl.style.color = 'var(--accent-green)';
+        } else if (ratio >= 1) {
+            qualityEl.innerText = 'Moderate Setup (Standard R:R)';
+            ratioValEl.style.color = 'var(--accent-gold)';
+        } else {
+            qualityEl.innerText = 'High Risk Setup (Reward < Risk)';
+            ratioValEl.style.color = 'var(--accent-red-bright)';
+        }
+
+        ratioValEl.innerText = '1 : ' + ratio.toFixed(2);
+        document.getElementById('rr-winrate').innerText = breakevenWinRate.toFixed(1) + '%';
+        document.getElementById('rr-loss-usd').innerText = '-' + formatUSD(slPips * 10 * lots);
+        document.getElementById('rr-profit-usd').innerText = '+' + formatUSD(tpPips * 10 * lots);
+        document.getElementById('rr-bar-risk-lbl').innerText = `Risk (${riskPct}%)`;
+        document.getElementById('rr-bar-reward-lbl').innerText = `Reward (${rewardPct}%)`;
+        document.getElementById('rr-risk-bar').style.width = riskPct + '%';
+        document.getElementById('rr-reward-bar').style.width = rewardPct + '%';
+    }
+
+    function setDirection(dir) {
+        tradeDirection = dir;
+        document.getElementById('btn-buy').classList.toggle('active', dir === 'BUY');
+        document.getElementById('btn-sell').classList.toggle('active', dir === 'SELL');
+        document.getElementById('gen-dir-label').innerText = dir + ' Execution';
+        calculateTPSL();
+    }
+
+    function calculateTPSL() {
+        const instSelect = document.getElementById('tpsl-instrument');
+        const selectedOpt = instSelect.options[instSelect.selectedIndex];
+        const pipSize = parseFloat(selectedOpt.value);
+        const decimals = parseInt(selectedOpt.getAttribute('data-decimals'));
+
+        const entry = parseFloat(document.getElementById('entry-price').value) || 0;
+        const slPips = parseFloat(document.getElementById('tpsl-sl-pips').value) || 0;
+        const targetRR = parseFloat(document.getElementById('target-rr').value) || 0;
+
+        const tpPips = slPips * targetRR;
+        const slDistance = slPips * pipSize;
+        const tpDistance = tpPips * pipSize;
+
+        const slPrice = tradeDirection === 'BUY' ? entry - slDistance : entry + slDistance;
+        const tpPrice = tradeDirection === 'BUY' ? entry + tpDistance : entry - tpDistance;
+
+        document.getElementById('gen-entry-display').innerText = entry.toFixed(decimals);
+        document.getElementById('gen-sl-price').innerText = Math.max(0, slPrice).toFixed(decimals);
+        document.getElementById('gen-tp-price').innerText = Math.max(0, tpPrice).toFixed(decimals);
+        document.getElementById('gen-sl-pips').innerText = `-${slPips.toFixed(1)} Pips`;
+        document.getElementById('gen-tp-pips').innerText = `+${tpPips.toFixed(1)} Pips`;
+        document.getElementById('gen-summary-text').innerHTML =
+            `Risking <strong>${slPips} pips</strong> to gain <strong>${tpPips.toFixed(1)} pips</strong> (1:${targetRR} R:R)`;
+    }
+
+    function setDefaultDays(days) {
+        document.getElementById('plan-default-days').value = days;
+        applyDefaultDaysToAll();
+    }
+
+    function applyDefaultDaysToAll() {
+        const days = Math.max(1, Math.min(31, parseInt(document.getElementById('plan-default-days').value) || 25));
+        for (let i = 0; i < 12; i++) monthDays[i] = days;
+        renderYearlyPlanTable(true);
+    }
+
+    function resetDaysToDefault() {
+        const def = Math.max(1, Math.min(31, parseInt(document.getElementById('plan-default-days').value) || 25));
+        for (let i = 0; i < 12; i++) monthDays[i] = def;
+        renderYearlyPlanTable(true);
+    }
+
+    function updateMonthDays(index, value) {
+        const parsed = Math.max(1, Math.min(31, parseInt(value) || 0));
+        monthDays[index] = parsed;
+        generateYearlyPlan(false);
+    }
+
+    function renderYearlyPlanTable(rebuildRows = false) {
+        const tbody = document.getElementById('yearly-plan-tbody');
+        if (rebuildRows || tbody.children.length === 0) {
+            tbody.innerHTML = '';
+            const { pct13, pct412 } = getDailyRates();
+            for (let m = 1; m <= 12; m++) {
+                const isFirstThree = m <= 3;
+                const dailyPct = isFirstThree ? pct13 : pct412;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-family: 'Inter', sans-serif; font-weight: 700; color: #fff;">Month ${m}</td>
+                    <td class="${isFirstThree ? 'val-gold' : 'val-green'}" style="font-weight: 700;">${dailyPct}%</td>
+                    <td class="val-gold" id="m-daily-${m}">$0.00</td>
+                    <td><input type="number" class="row-day-input" min="1" max="31" value="${monthDays[m - 1]}" oninput="updateMonthDays(${m - 1}, this.value)"></td>
+                    <td id="m-start-${m}">$0.00</td>
+                    <td class="val-green" id="m-profit-${m}">+$0.00</td>
+                    <td style="font-weight: 700; color: #fff;" id="m-end-${m}">$0.00</td>
+                    <td class="val-gold" style="font-weight: 700;" id="m-end-usd-${m}">$0.00</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+        generateYearlyPlan(false);
+    }
+
+    function generateYearlyPlan(rebuildRows = false) {
+        if (rebuildRows) {
+            renderYearlyPlanTable(true);
+            return;
+        }
+
+        const initialCapital = parseFloat(document.getElementById('plan-start-capital').value) || 0;
+        const mode = document.getElementById('plan-compound-mode').value;
+        const model = document.getElementById('plan-account-model').value;
+
+        const { pct13, pct412 } = getDailyRates();
+        const hdr13 = document.getElementById('hdr-pct-m1-3');
+        const hdr412 = document.getElementById('hdr-pct-m4-12');
+        if (hdr13) hdr13.innerText = `${pct13}%/day`;
+        if (hdr412) hdr412.innerText = `${pct412}%/day`;
+
+        let runningBalance = initialCapital;
+        let totalDays = 0;
+        for (let m = 1; m <= 12; m++) {
+            const dailyRate = (m <= 3 ? pct13 : pct412) / 100;
+            const days = monthDays[m - 1];
+            totalDays += days;
+
+            const startBal = runningBalance;
+            const dailyTargetAmt = startBal * dailyRate;
+            const endBal = mode === 'daily_compound'
+                ? startBal * Math.pow(1 + dailyRate, days)
+                : startBal + (startBal * dailyRate * days);
+            const monthlyProfit = endBal - startBal;
+
+            document.getElementById(`m-daily-${m}`).innerText = '+' + formatMoney(dailyTargetAmt, model);
+            document.getElementById(`m-start-${m}`).innerText = formatMoney(startBal, model);
+            document.getElementById(`m-profit-${m}`).innerText = '+' + formatMoney(monthlyProfit, model);
+            document.getElementById(`m-end-${m}`).innerText = formatMoney(endBal, model);
+
+            runningBalance = endBal;
+        }
+
+        document.getElementById('sum-initial').innerText = formatMoney(initialCapital, model);
+        document.getElementById('sum-total-days').innerText = totalDays + ' Days';
+        document.getElementById('sum-total-profit').innerText = '+' + formatMoney(runningBalance - initialCapital, model);
+        document.getElementById('sum-final').innerText = formatMoney(runningBalance, model);
+        const endInUSD = model === 'USC' ? runningBalance / 100 : runningBalance;
+        document.getElementById('sum-final-usd').innerText = formatUSD(endInUSD);
+    }
+
+    const PLAN_STORAGE_KEY = 'dfx_piplab_yearly_plan_v1';
+
+    function savePlanState() {
+        try {
+            const state = {
+                model: document.getElementById('plan-account-model').value,
+                startCapital: document.getElementById('plan-start-capital').value,
+                defaultDays: document.getElementById('plan-default-days').value,
+                pctM13: document.getElementById('plan-pct-m1-3').value,
+                pctM412: document.getElementById('plan-pct-m4-12').value,
+                mode: document.getElementById('plan-compound-mode').value,
+                withdrawPct: document.getElementById('plan-withdraw-pct').value,
+                lkrRate: document.getElementById('plan-lkr-rate').value,
+                monthDays: monthDays
+            };
+            localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function loadPlanState() {
+        try {
+            const raw = localStorage.getItem(PLAN_STORAGE_KEY);
+            if (!raw) return;
+            const state = JSON.parse(raw);
+            if (state.model) document.getElementById('plan-account-model').value = state.model;
+            if (state.startCapital !== undefined) document.getElementById('plan-start-capital').value = state.startCapital;
+            if (state.defaultDays !== undefined) document.getElementById('plan-default-days').value = state.defaultDays;
+            if (state.pctM13 !== undefined) document.getElementById('plan-pct-m1-3').value = state.pctM13;
+            if (state.pctM412 !== undefined) document.getElementById('plan-pct-m4-12').value = state.pctM412;
+            if (state.mode) document.getElementById('plan-compound-mode').value = state.mode;
+            if (state.withdrawPct !== undefined) document.getElementById('plan-withdraw-pct').value = state.withdrawPct;
+            if (state.lkrRate !== undefined) document.getElementById('plan-lkr-rate').value = state.lkrRate;
+            if (Array.isArray(state.monthDays) && state.monthDays.length === 12) {
+                for (let i = 0; i < 12; i++) monthDays[i] = Number(state.monthDays[i]) || 25;
+            }
+            const model = document.getElementById('plan-account-model').value;
+            document.getElementById('start-capital-label').innerText = model === 'USC' ? 'Starting Balance (USC)' : 'Starting Balance (USD)';
+            document.getElementById('start-capital-suffix').innerText = model === 'USC' ? 'USC' : 'USD';
+        } catch (e) {}
+    }
+
+    function resetPlanSaved() {
+        try { localStorage.removeItem(PLAN_STORAGE_KEY); } catch (e) {}
+        document.getElementById('plan-account-model').value = 'USD';
+        document.getElementById('plan-start-capital').value = 100;
+        document.getElementById('plan-default-days').value = 25;
+        document.getElementById('plan-pct-m1-3').value = 2;
+        document.getElementById('plan-pct-m4-12').value = 4;
+        document.getElementById('plan-compound-mode').value = 'simple_rollover';
+        document.getElementById('plan-withdraw-pct').value = 0;
+        document.getElementById('plan-lkr-rate').value = 300;
+        for (let i = 0; i < 12; i++) monthDays[i] = 25;
+        renderYearlyPlanTable(true);
+    }
+
+    function applyRiskProfile(profile) {
+        document.getElementById('risk-mode').value = 'percent';
+        toggleRiskMode();
+        if (profile === 'conservative') {
+            document.getElementById('risk-percent').value = 0.5;
+            document.getElementById('target-rr').value = 3;
+        } else if (profile === 'moderate') {
+            document.getElementById('risk-percent').value = 1;
+            document.getElementById('target-rr').value = 2.5;
+        } else {
+            document.getElementById('risk-percent').value = 2;
+            document.getElementById('target-rr').value = 2;
+        }
+        calculateLotSize();
+        calculateTPSL();
+    }
+
+    function copySignalSummary(btn) {
+        const pair = document.getElementById('pair-select').value;
+        const lot = document.getElementById('lot-result-val').innerText;
+        const entry = document.getElementById('gen-entry-display').innerText;
+        const sl = document.getElementById('gen-sl-price').innerText;
+        const tp = document.getElementById('gen-tp-price').innerText;
+        const msg = `DFX PipLab Signal\nPair: ${pair} (${tradeDirection})\nLot: ${lot}\nEntry: ${entry}\nSL: ${sl}\nTP: ${tp}`;
+        navigator.clipboard.writeText(msg).then(() => {
+            const orig = btn.innerText;
+            btn.innerText = 'Copied!';
+            setTimeout(() => { btn.innerText = orig; }, 1500);
+        });
+    }
+
+    function calculateRiskTools() {
+        const lots = parseFloat(document.getElementById('margin-lots').value) || 0;
+        const price = parseFloat(document.getElementById('margin-price').value) || 0;
+        const lev = parseFloat(document.getElementById('margin-leverage').value) || 100;
+        const reqMargin = (lots * 100000 * price) / lev;
+        document.getElementById('res-req-margin').innerText = formatUSD(reqMargin);
+
+        const dd = Math.min(99, Math.max(0, parseFloat(document.getElementById('dd-percent').value) || 0));
+        const recoveryPct = dd > 0 ? (dd / (100 - dd)) * 100 : 0;
+        document.getElementById('res-dd-recovery').innerText = '+' + recoveryPct.toFixed(1) + '%';
+
+        const pLots = parseFloat(document.getElementById('ptp-lots').value) || 0;
+        document.getElementById('res-ptp-1').innerText = (pLots * 0.5).toFixed(2) + ' Lots';
+        document.getElementById('res-ptp-2').innerText = (pLots * 0.3).toFixed(2) + ' Lots';
+        document.getElementById('res-ptp-3').innerText = (pLots * 0.2).toFixed(2) + ' Lots';
+    }
+
+    function drawGrowthChart(balances, model, svgId = 'yearly-growth-chart', strokeColor = '#ef4444', fillColor = 'rgba(239,68,68,0.16)') {
+        const svg = document.getElementById(svgId);
+        if (!svg || !balances.length) return;
+        const w = 860, h = 210, padL = 62, padR = 24, padT = 20, padB = 34;
+        const rawMax = Math.max(...balances);
+        const rawMin = Math.min(...balances);
+        const maxVal = rawMax === rawMin ? (rawMax || 1) * 1.1 : rawMax * 1.08;
+        const minVal = rawMax === rawMin ? rawMin * 0.9 : rawMin * 0.92;
+        const span = Math.max(1e-6, maxVal - minVal);
+
+        const pts = balances.map((v, i) => {
+            const x = padL + (i / (balances.length - 1)) * (w - padL - padR);
+            const y = padT + (1 - (v - minVal) / span) * (h - padT - padB);
+            return [x, y];
+        });
+        const poly = pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        const area = `${padL},${h - padB} ` + poly + ` ${pts[pts.length - 1][0].toFixed(1)},${h - padB}`;
+
+        const labels = pts.map((p, i) =>
+            `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="${strokeColor}"/>` +
+            `<text x="${p[0].toFixed(1)}" y="${h - 12}" fill="#94a3b8" font-size="10" text-anchor="middle">M${i + 1}</text>`
+        ).join('');
+
+        svg.innerHTML = `
+            <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="rgba(148,163,184,0.25)" />
+            <polygon points="${area}" fill="${fillColor}" />
+            <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" points="${poly}" />
+            ${labels}
+            <text x="${padL - 8}" y="${padT + 8}" fill="#94a3b8" font-size="10" text-anchor="end">${Math.round(maxVal).toLocaleString()}</text>
+            <text x="${padL - 8}" y="${h - padB}" fill="#94a3b8" font-size="10" text-anchor="end">${Math.round(minVal).toLocaleString()}</text>
+        `;
+    }
+
+    const _origRenderYearly = renderYearlyPlanTable;
+    renderYearlyPlanTable = function(rebuildRows = false) {
+        const tbody = document.getElementById('yearly-plan-tbody');
+        if (rebuildRows || tbody.children.length === 0) {
+            tbody.innerHTML = '';
+            const { pct13, pct412 } = getDailyRates();
+            for (let m = 1; m <= 12; m++) {
+                const isFirstThree = m <= 3;
+                const dailyPct = isFirstThree ? pct13 : pct412;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-family: 'Inter', sans-serif; font-weight: 700; color: #fff;">Month ${m}</td>
+                    <td class="${isFirstThree ? 'val-gold' : 'val-green'}" style="font-weight: 700;">${dailyPct}%</td>
+                    <td class="val-gold" id="m-daily-${m}">$0.00</td>
+                    <td><input type="number" class="row-day-input" min="1" max="31" value="${monthDays[m - 1]}" oninput="updateMonthDays(${m - 1}, this.value)"></td>
+                    <td id="m-start-${m}">$0.00</td>
+                    <td style="color:#fbbf24;" id="m-withdrawn-${m}">$0.00</td>
+                    <td class="val-green" id="m-profit-${m}">+$0.00</td>
+                    <td style="font-weight: 700; color: #fff;" id="m-end-${m}">$0.00</td>
+                    <td class="val-gold" style="font-weight: 700;" id="m-end-usd-${m}">$0.00</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+        generateYearlyPlan(false);
+    };
+
+    const _origGenerateYearly = generateYearlyPlan;
+    generateYearlyPlan = function(rebuildRows = false) {
+        if (rebuildRows) {
+            renderYearlyPlanTable(true);
+            return;
+        }
+        const initialCapital = parseFloat(document.getElementById('plan-start-capital').value) || 0;
+        const mode = document.getElementById('plan-compound-mode').value;
+        const model = document.getElementById('plan-account-model').value;
+        const withdrawPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('plan-withdraw-pct').value) || 0)) / 100;
+        const lkrRate = parseFloat(document.getElementById('plan-lkr-rate').value) || 300;
+        const { pct13, pct412 } = getDailyRates();
+        const hdr13 = document.getElementById('hdr-pct-m1-3');
+        const hdr412 = document.getElementById('hdr-pct-m4-12');
+        if (hdr13) hdr13.innerText = `${pct13}%/day`;
+        if (hdr412) hdr412.innerText = `${pct412}%/day`;
+
+        let runningBalance = initialCapital;
+        let totalDays = 0;
+        let totalWithdrawn = 0;
+        const chartSeries = [initialCapital];
+        const chartSeriesUsd = [model === 'USC' ? initialCapital / 100 : initialCapital];
+
+        for (let m = 1; m <= 12; m++) {
+            const dailyRate = (m <= 3 ? pct13 : pct412) / 100;
+            const days = monthDays[m - 1];
+            totalDays += days;
+
+            const startBal = runningBalance;
+            const dailyTargetAmt = startBal * dailyRate;
+            const grossEnd = mode === 'daily_compound'
+                ? startBal * Math.pow(1 + dailyRate, days)
+                : startBal + (startBal * dailyRate * days);
+            const grossProfit = Math.max(0, grossEnd - startBal);
+            const withdrawn = grossProfit * withdrawPct;
+            const netProfit = grossProfit - withdrawn;
+            const endBal = startBal + netProfit;
+
+            totalWithdrawn += withdrawn;
+            chartSeries.push(endBal);
+            const endUsdVal = model === 'USC' ? endBal / 100 : endBal;
+            chartSeriesUsd.push(endUsdVal);
+
+            document.getElementById(`m-daily-${m}`).innerText = '+' + formatMoney(dailyTargetAmt, model);
+            document.getElementById(`m-start-${m}`).innerText = formatMoney(startBal, model);
+            document.getElementById(`m-withdrawn-${m}`).innerText = formatMoney(withdrawn, model);
+            document.getElementById(`m-profit-${m}`).innerText = '+' + formatMoney(netProfit, model);
+            document.getElementById(`m-end-${m}`).innerText = formatMoney(endBal, model);
+            document.getElementById(`m-end-usd-${m}`).innerText = formatUSD(endUsdVal);
+
+            runningBalance = endBal;
+        }
+
+        const chartTitleEl = document.getElementById('yearly-chart-title');
+        if (chartTitleEl) {
+            chartTitleEl.innerText = model === 'USC'
+                ? '12-Month Balance Growth Chart (USC)'
+                : '12-Month Balance Growth Chart (USD)';
+        }
+
+        document.getElementById('sum-initial').innerText = formatMoney(initialCapital, model);
+        document.getElementById('sum-total-days').innerText = totalDays + ' Days';
+        document.getElementById('sum-total-profit').innerText = '+' + formatMoney((runningBalance + totalWithdrawn) - initialCapital, model);
+        document.getElementById('sum-final').innerText = formatMoney(runningBalance, model);
+        const endInUSD = model === 'USC' ? runningBalance / 100 : runningBalance;
+        document.getElementById('sum-final-usd').innerText = formatUSD(endInUSD);
+        document.getElementById('sum-final-lkr').innerText = 'LKR ' + Math.round(endInUSD * lkrRate).toLocaleString();
+
+        drawGrowthChart(chartSeries, model, 'yearly-growth-chart', '#ef4444', 'rgba(239,68,68,0.16)');
+        drawGrowthChart(chartSeriesUsd, 'USD', 'yearly-usd-growth-chart', '#e2e8f0', 'rgba(239,68,68,0.16)');
+        savePlanState();
+    };
+
+    function exportYearlyCSV() {
+        const model = document.getElementById('plan-account-model').value;
+        const rows = [['Month', 'Daily %', 'Days', 'Starting Balance', 'Withdrawn', 'Monthly Profit', 'Ending Balance', 'End (USD)']];
+        const { pct13, pct412 } = getDailyRates();
+        for (let m = 1; m <= 12; m++) {
+            const pct = (m <= 3 ? pct13 : pct412) + '%';
+            rows.push([
+                `Month ${m}`,
+                pct,
+                monthDays[m - 1],
+                document.getElementById(`m-start-${m}`).innerText,
+                document.getElementById(`m-withdrawn-${m}`).innerText,
+                document.getElementById(`m-profit-${m}`).innerText,
+                document.getElementById(`m-end-${m}`).innerText,
+                document.getElementById(`m-end-usd-${m}`).innerText
+            ]);
+        }
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dfx-piplab-yearly-plan-${model.toLowerCase()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    let newsFilter = 'ALL';
+    let newsMonthFilter = 'CURRENT';
+    let anmInterval = null;
+    let anmPollInterval = null;
+    let anmSecondsLeft = 0;
+    let anmSnapshotT0 = null;
+    let anmLatestPrice = null;
+    let newsEvents = [];
+
+    const NEWS_CACHE_KEY = 'dfx_piplab_news_cache_v1';
+    const GOLD_CACHE_KEY = 'dfx_piplab_gold_cache_v1';
+
+    function computeBias(curr, forecast, actual) {
+        if (actual === null || actual === '' || Number.isNaN(Number(actual))) return 'Pending';
+        const f = Number(forecast) || 0;
+        const a = Number(actual);
+        if (a > f) return curr === 'USD' ? 'Bearish (Gold+)' : 'Bullish';
+        if (a < f) return curr === 'USD' ? 'Bullish (Gold-)' : 'Bearish';
+        return 'Neutral';
+    }
+
+    function setNewsFilter(curr) {
+        newsFilter = curr;
+        renderNewsTable();
+    }
+
+    function onNewsMonthChange() {
+        const sel = document.getElementById('news-month-select');
+        newsMonthFilter = sel ? sel.value : 'ALL';
+        renderNewsTable();
+    }
+
+    function initNewsMonthDefault() {
+        const sel = document.getElementById('news-month-select');
+        if (!sel) return;
+        const currentMonth = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Colombo' }).slice(5, 7);
+        if (newsMonthFilter === 'CURRENT') {
+            sel.value = currentMonth;
+            newsMonthFilter = currentMonth;
+        }
+    }
+
+    function renderNewsTable() {
+        initNewsMonthDefault();
+        const newsTab = document.getElementById('news-tab');
+        const tbody = newsTab ? newsTab.querySelector('#news-tbody') : null;
+        if (!tbody) return;
+
+        const monthFiltered = newsEvents.filter(e => {
+            if (!newsMonthFilter || newsMonthFilter === 'ALL') return true;
+            const m = e.monthKey || (e.dateKey ? e.dateKey.slice(5, 7) : '');
+            return m === newsMonthFilter;
+        });
+
+        const filtered = monthFiltered.filter(e => newsFilter === 'ALL' || e.curr === newsFilter);
+
+        if (!filtered.length) {
+            const label = newsMonthFilter === 'ALL' ? 'selected filters' : `Month ${newsMonthFilter}`;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-secondary); font-family:'Inter',sans-serif;">No high-impact USD/CAD/JPY events found for ${label}.</td></tr>`;
+        } else {
+            tbody.innerHTML = filtered.map(e => {
+                const bias = computeBias(e.curr, e.forecast, e.actual);
+                const cls = bias.includes('Bullish') ? 'val-green' : bias.includes('Bearish') ? 'val-red' : 'val-gold';
+                return `
+                    <tr>
+                        <td>${e.dateLabel || e.dateKey || '-'}</td>
+                        <td>${e.time}</td>
+                        <td style="font-weight:700; color:#fff;">${e.curr}</td>
+                        <td style="font-family:'Inter',sans-serif;">${e.event}</td>
+                        <td class="val-red">${e.impact}</td>
+                        <td>${e.forecast ?? '-'}</td>
+                        <td>${e.actual ?? 'Pending'}</td>
+                        <td class="${cls}" style="font-weight:700;">${bias}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        const pool = monthFiltered.length ? monthFiltered : newsEvents;
+        const usdEv = pool.find(e => e.curr === 'USD' && e.actual !== null);
+        const cadEv = pool.find(e => e.curr === 'CAD' && e.actual !== null);
+        const jpyEv = pool.find(e => e.curr === 'JPY' && e.actual !== null);
+        const usdBias = usdEv ? computeBias('USD', usdEv.forecast, usdEv.actual) : 'Neutral';
+        document.getElementById('bias-usd').innerText = usdBias;
+        document.getElementById('bias-cad').innerText = cadEv ? computeBias('CAD', cadEv.forecast, cadEv.actual) : 'Neutral';
+        document.getElementById('bias-jpy').innerText = jpyEv ? computeBias('JPY', jpyEv.forecast, jpyEv.actual) : 'Neutral';
+        document.getElementById('anm-usd-crosscheck').innerText = usdBias;
+    }
+
+    async function loadNewsFeed() {
+        const statusEl = document.getElementById('news-status-text');
+        const endpoints = [
+            'https://nfs.faireconomy.media/ff_calendar_thisweek.json',
+            'https://biquote.io/api/calendar?importance=high&countries=US,CA,JP'
+        ];
+        for (const url of endpoints) {
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) continue;
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (data.events || data.data || []);
+                const parsed = list
+                    .filter(item => {
+                        const imp = String(item.impact || item.importance || '').toLowerCase();
+                        const ccy = String(item.country || item.currency || '').toUpperCase();
+                        return (imp === 'high' || imp === '2') && ['USD', 'CAD', 'JPY'].includes(ccy);
+                    })
+                    .slice(0, 120)
+                    .map(item => {
+                        const rawDate = item.date || item.time || '';
+                        const dt = new Date(rawDate);
+                        const validDt = !isNaN(dt.getTime());
+                        const timeStr = validDt
+                            ? dt.toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo', hour: '2-digit', minute: '2-digit' })
+                            : (item.time || '-');
+                        const dateKey = validDt
+                            ? dt.toLocaleDateString('en-CA', { timeZone: 'Asia/Colombo' })
+                            : '';
+                        const dateLabel = validDt
+                            ? dt.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo', day: '2-digit', month: 'short', year: 'numeric' })
+                            : (dateKey || '-');
+                        const monthKey = dateKey ? dateKey.slice(5, 7) : '';
+                        const fVal = item.forecast;
+                        const aVal = item.actual;
+                        return {
+                            dateKey,
+                            dateLabel,
+                            monthKey,
+                            time: timeStr,
+                            curr: String(item.country || item.currency).toUpperCase(),
+                            event: item.title || item.name || 'High Impact Event',
+                            impact: 'High',
+                            forecast: (fVal !== undefined && fVal !== null && fVal !== '') ? parseFloat(fVal) : null,
+                            actual: (aVal !== undefined && aVal !== null && aVal !== '') ? parseFloat(aVal) : null
+                        };
+                    });
+                if (parsed.length) {
+                    newsEvents = parsed;
+                    try { localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({ ts: Date.now(), parsed })); } catch (e) {}
+                    statusEl.innerText = `Live feed loaded (${parsed.length} high-impact USD/CAD/JPY events across months).`;
+                    renderNewsTable();
+                    return;
+                }
+            } catch (err) {}
+        }
+
+        try {
+            const cached = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
+            if (cached && Array.isArray(cached.parsed) && cached.parsed.length) {
+                newsEvents = cached.parsed;
+                statusEl.innerText = 'Live feed unavailable/CORS — displaying last cached calendar feed.';
+                renderNewsTable();
+                return;
+            }
+        } catch (e) {}
+
+        newsEvents = [];
+        statusEl.innerText = 'Unable to reach live economic calendar feed (no manual entries permitted).';
+        renderNewsTable();
+    }
+
+    async function fetchGoldSpotPrice() {
+        const endpoints = [
+            'https://api.gold-api.com/price/XAU',
+            'https://data-asg.goldprice.org/dbXRates/USD'
+        ];
+        for (const url of endpoints) {
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) continue;
+                const data = await res.json();
+                let price = null;
+                if (typeof data.price === 'number') price = data.price;
+                else if (Array.isArray(data.items) && data.items[0] && typeof data.items[0].xauPrice === 'number') {
+                    price = data.items[0].xauPrice;
+                }
+                if (price && price > 0) {
+                    try { localStorage.setItem(GOLD_CACHE_KEY, JSON.stringify({ ts: Date.now(), price })); } catch (e) {}
+                    return { price, mode: 'Live API' };
+                }
+            } catch (err) {}
+        }
+        try {
+            const cached = JSON.parse(localStorage.getItem(GOLD_CACHE_KEY) || 'null');
+            if (cached && cached.price) return { price: cached.price, mode: 'Cached Feed' };
+        } catch (e) {}
+        return { price: null, mode: 'Feed Offline' };
+    }
+
+    function getActiveHighImpactEvent() {
+        if (!Array.isArray(newsEvents) || !newsEvents.length) return null;
+        const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Colombo' });
+        const highToday = newsEvents.filter(e => {
+            const isHigh = String(e.impact || '').toLowerCase() === 'high';
+            const sameDay = !e.dateKey || e.dateKey === todayStr;
+            return isHigh && sameDay;
+        });
+        if (!highToday.length) return null;
+        const released = highToday.filter(e => e.actual !== null && e.actual !== '' && !Number.isNaN(Number(e.actual)));
+        return released.length ? released[released.length - 1] : highToday[0];
+    }
+
+    function setNoEventState(reasonText = 'No High-Impact event detected today') {
+        if (anmInterval) { clearInterval(anmInterval); anmInterval = null; }
+        if (anmPollInterval) { clearInterval(anmPollInterval); anmPollInterval = null; }
+        anmSnapshotT0 = null;
+        anmLatestPrice = null;
+
+        const badge = document.getElementById('anm-timer-badge');
+        const trigEl = document.getElementById('anm-trigger-event');
+        const t0El = document.getElementById('anm-t0-val');
+        const t5El = document.getElementById('anm-t5-val');
+        const dirEl = document.getElementById('anm-direction-val');
+        const subEl = document.getElementById('anm-delta-sub');
+        const confEl = document.getElementById('anm-confirm-val');
+
+        if (badge) badge.innerText = 'NO EVENT';
+        if (trigEl) trigEl.innerText = 'NO EVENT';
+        if (t0El) t0El.innerText = 'NO EVENT';
+        if (t5El) t5El.innerText = 'NO EVENT';
+        if (dirEl) {
+            dirEl.innerText = 'NO EVENT';
+            dirEl.style.color = 'var(--text-secondary)';
+        }
+        if (subEl) subEl.innerText = reasonText;
+        if (confEl) confEl.innerText = 'NO EVENT';
+    }
+
+    function evaluateAfterNewsMovement() {
+        const activeEvent = getActiveHighImpactEvent();
+        const trigEl = document.getElementById('anm-trigger-event');
+        if (!activeEvent) {
+            setNoEventState('No High-Impact event in calendar feed');
+            return;
+        }
+        if (trigEl) trigEl.innerText = `${activeEvent.curr} • ${activeEvent.event}`;
+
+        const thresh = 1.50;
+        const dirEl = document.getElementById('anm-direction-val');
+        const subEl = document.getElementById('anm-delta-sub');
+        const confEl = document.getElementById('anm-confirm-val');
+        const t0El = document.getElementById('anm-t0-val');
+        const t5El = document.getElementById('anm-t5-val');
+
+        t0El.innerText = anmSnapshotT0 !== null ? '$' + anmSnapshotT0.toFixed(2) : 'Waiting...';
+        t5El.innerText = anmLatestPrice !== null ? '$' + anmLatestPrice.toFixed(2) : 'Waiting...';
+
+        if (anmSnapshotT0 === null || anmLatestPrice === null) {
+            dirEl.innerText = 'HIGH IMPACT ARMED';
+            dirEl.style.color = 'var(--accent-gold)';
+            subEl.innerText = `Tracking ${activeEvent.curr} ${activeEvent.event} (${activeEvent.time})`;
+            confEl.innerText = 'Pending';
+            return;
+        }
+
+        const delta = anmLatestPrice - anmSnapshotT0;
+        const sign = delta >= 0 ? '+' : '-';
+        subEl.innerText = `Δ = ${sign}$${Math.abs(delta).toFixed(2)} (Auto Threshold: $${thresh.toFixed(2)})`;
+
+        if (delta >= thresh) {
+            dirEl.innerText = 'BULLISH / BUY';
+            dirEl.style.color = 'var(--accent-green)';
+            confEl.innerText = 'Auto Confirmed (Up)';
+        } else if (delta <= -thresh) {
+            dirEl.innerText = 'BEARISH / SELL';
+            dirEl.style.color = 'var(--accent-red-bright)';
+            confEl.innerText = 'Auto Confirmed (Down)';
+        } else {
+            dirEl.innerText = 'CHOP / WATCH';
+            dirEl.style.color = 'var(--accent-gold)';
+            confEl.innerText = 'Below Noise Threshold';
+        }
+    }
+
+    async function syncAndAnalyzeNow() {
+        const activeEvent = getActiveHighImpactEvent();
+        if (!activeEvent) {
+            setNoEventState('No High-Impact event detected today');
+            return;
+        }
+        const res = await fetchGoldSpotPrice();
+        document.getElementById('anm-source-mode').innerText = res.mode;
+        if (res.price !== null) {
+            if (anmSnapshotT0 === null) anmSnapshotT0 = res.price;
+            anmLatestPrice = res.price;
+        }
+        evaluateAfterNewsMovement();
+    }
+
+    async function armNextNewsAutoWindow() {
+        const activeEvent = getActiveHighImpactEvent();
+        if (!activeEvent) {
+            setNoEventState('Cannot arm +5m window — NO EVENT');
+            return;
+        }
+        const res = await fetchGoldSpotPrice();
+        document.getElementById('anm-source-mode').innerText = res.mode;
+        anmSnapshotT0 = res.price;
+        anmLatestPrice = res.price;
+        evaluateAfterNewsMovement();
+
+        if (anmInterval) clearInterval(anmInterval);
+        if (anmPollInterval) clearInterval(anmPollInterval);
+        anmSecondsLeft = 300;
+        const badge = document.getElementById('anm-timer-badge');
+        const tick = () => {
+            if (!getActiveHighImpactEvent()) {
+                setNoEventState('High-Impact event cleared — NO EVENT');
+                return;
+            }
+            const m = String(Math.floor(anmSecondsLeft / 60)).padStart(2, '0');
+            const s = String(anmSecondsLeft % 60).padStart(2, '0');
+            badge.innerText = `Auto +5m: ${m}:${s}`;
+            if (anmSecondsLeft <= 0) {
+                clearInterval(anmInterval);
+                clearInterval(anmPollInterval);
+                badge.innerText = 'Auto +5m: Analyzed';
+                syncAndAnalyzeNow();
+                return;
+            }
+            anmSecondsLeft -= 1;
+        };
+        tick();
+        anmInterval = setInterval(tick, 1000);
+        anmPollInterval = setInterval(syncAndAnalyzeNow, 30000);
+    }
+
+
+    // ==========================================
+    // DAILY TARGET TRACKER & 4% MAX LOSS GUARD
+    // ==========================================
+    const DT_STORAGE_KEY = 'dfx_piplab_daily_tracker_v1';
+    let dtEntryType = 'PROFIT';
+    let dtEntries = [];
+
+    function setDtEntryType(type) {
+        dtEntryType = type;
+        document.getElementById('dt-btn-profit').classList.toggle('active', type === 'PROFIT');
+        document.getElementById('dt-btn-loss').classList.toggle('active', type === 'LOSS');
+    }
+
+    function onDtModelChange() {
+        const model = document.getElementById('dt-account-model').value;
+        ['dt-curr-suffix-1', 'dt-curr-suffix-2', 'dt-curr-suffix-3'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerText = model;
+        });
+        recalcDailyTracker();
+    }
+
+    function saveDtState() {
+        try {
+            const state = {
+                model: document.getElementById('dt-account-model').value,
+                startBalance: document.getElementById('dt-start-balance').value,
+                maxLossPct: document.getElementById('dt-max-loss-pct').value,
+                monthlyTarget: document.getElementById('dt-monthly-target').value,
+                totalDays: document.getElementById('dt-total-days').value,
+                entries: dtEntries
+            };
+            localStorage.setItem(DT_STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function loadDtState() {
+        try {
+            const raw = localStorage.getItem(DT_STORAGE_KEY);
+            if (!raw) return;
+            const s = JSON.parse(raw);
+            if (s.model) document.getElementById('dt-account-model').value = s.model;
+            if (s.startBalance !== undefined) document.getElementById('dt-start-balance').value = s.startBalance;
+            if (s.maxLossPct !== undefined) document.getElementById('dt-max-loss-pct').value = s.maxLossPct;
+            if (s.monthlyTarget !== undefined) document.getElementById('dt-monthly-target').value = s.monthlyTarget;
+            if (s.totalDays !== undefined) document.getElementById('dt-total-days').value = s.totalDays;
+            if (Array.isArray(s.entries)) dtEntries = s.entries;
+            onDtModelChange();
+        } catch (e) {}
+    }
+
+    function recalcDailyTracker() {
+        const model = document.getElementById('dt-account-model').value;
+        const startBal = Math.max(0, parseFloat(document.getElementById('dt-start-balance').value) || 0);
+        const maxLossPct = Math.max(0, parseFloat(document.getElementById('dt-max-loss-pct').value) || 4);
+        const monthlyTarget = Math.max(0, parseFloat(document.getElementById('dt-monthly-target').value) || 0);
+        const totalDays = Math.max(1, parseInt(document.getElementById('dt-total-days').value) || 25);
+
+        let curBal = startBal;
+        let netPnl = 0;
+        const tbody = document.getElementById('dt-history-tbody');
+        tbody.innerHTML = '';
+
+        dtEntries.forEach((entry, idx) => {
+            const dayNum = idx + 1;
+            const signedAmt = entry.type === 'PROFIT' ? entry.amount : -entry.amount;
+            curBal = Math.max(0, curBal + signedAmt);
+            netPnl += signedAmt;
+
+            // If profit: subtract from monthly target; if loss: add to monthly target
+            const remTargetAfter = Math.max(0, monthlyTarget - netPnl);
+            const remDaysAfter = Math.max(0, totalDays - dayNum);
+            const nextDailyAfter = remDaysAfter > 0 ? (remTargetAfter / remDaysAfter) : remTargetAfter;
+
+            const tr = document.createElement('tr');
+            const isProfit = entry.type === 'PROFIT';
+            tr.innerHTML = `
+                <td style="font-family:'Inter',sans-serif; font-weight:700; color:#fff;">Day ${dayNum}</td>
+                <td class="${isProfit ? 'val-green' : 'val-red'}" style="font-weight:700;">${entry.type}</td>
+                <td class="${isProfit ? 'val-green' : 'val-red'}">${isProfit ? '+' : '-'}${formatMoney(entry.amount, model)}</td>
+                <td style="color:#fff; font-weight:700;">${formatMoney(curBal, model)}</td>
+                <td class="val-gold">${formatMoney(remTargetAfter, model)}</td>
+                <td style="color:var(--accent-primary); font-weight:700;">${remDaysAfter > 0 ? formatMoney(nextDailyAfter, model) : 'Completed'}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        if (dtEntries.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-secondary); font-family:'Inter',sans-serif;">No trading days logged yet. Enter today's profit or loss above.</td></tr>`;
+        }
+
+        const remTarget = Math.max(0, monthlyTarget - netPnl);
+        const remDays = Math.max(0, totalDays - dtEntries.length);
+        const nextDailyTarget = remDays > 0 ? (remTarget / remDays) : remTarget;
+        const todayMaxLossAmt = curBal * (maxLossPct / 100);
+        const pctOfCurBal = curBal > 0 ? ((nextDailyTarget / curBal) * 100).toFixed(2) : '0.00';
+        const progressPct = monthlyTarget > 0 ? Math.min(100, Math.max(0, (netPnl / monthlyTarget) * 100)).toFixed(1) : '0.0';
+
+        document.getElementById('dt-sum-balance').innerText = formatMoney(curBal, model);
+        document.getElementById('dt-sum-rem-target').innerText = formatMoney(remTarget, model);
+        document.getElementById('dt-sum-rem-days').innerText = remDays + ' Days';
+        document.getElementById('dt-sum-max-loss').innerText = formatMoney(todayMaxLossAmt, model);
+        document.getElementById('dt-max-loss-amt-hint').innerText = formatMoney(todayMaxLossAmt, model);
+
+        const nextDayNum = dtEntries.length + 1;
+        document.getElementById('dt-next-day-label').innerText = remDays > 0 ? `Day ${nextDayNum} Required Target` : 'Month Days Completed';
+        document.getElementById('dt-next-day-target').innerText = formatMoney(nextDailyTarget, model);
+        document.getElementById('dt-next-day-sub').innerText = remDays > 0
+            ? `${pctOfCurBal}% of current balance • ${remDays} days left`
+            : (remTarget <= 0 ? 'Monthly Target Achieved!' : `Remaining target: ${formatMoney(remTarget, model)}`);
+
+        const pnlEl = document.getElementById('dt-net-pnl');
+        pnlEl.innerText = (netPnl >= 0 ? '+' : '-') + formatMoney(Math.abs(netPnl), model);
+        pnlEl.className = 'stat-val ' + (netPnl >= 0 ? 'val-green' : 'val-red');
+        document.getElementById('dt-progress-pct').innerText = progressPct + '%';
+
+        saveDtState();
+    }
+
+    function logDailyResult() {
+        const amtInput = document.getElementById('dt-entry-amount');
+        const amt = parseFloat(amtInput.value) || 0;
+        if (amt <= 0) return;
+
+        const startBal = Math.max(0, parseFloat(document.getElementById('dt-start-balance').value) || 0);
+        const maxLossPct = Math.max(0, parseFloat(document.getElementById('dt-max-loss-pct').value) || 4);
+        let curBal = startBal;
+        dtEntries.forEach(e => { curBal = Math.max(0, curBal + (e.type === 'PROFIT' ? e.amount : -e.amount)); });
+        const maxLossAmt = curBal * (maxLossPct / 100);
+
+        const warnEl = document.getElementById('dt-loss-warning');
+        if (dtEntryType === 'LOSS' && amt > maxLossAmt) {
+            warnEl.style.display = 'block';
+        } else {
+            warnEl.style.display = 'none';
+        }
+
+        dtEntries.push({ type: dtEntryType, amount: amt });
+        amtInput.value = '';
+        recalcDailyTracker();
+    }
+
+    function undoLastDailyEntry() {
+        if (!dtEntries.length) return;
+        dtEntries.pop();
+        document.getElementById('dt-loss-warning').style.display = 'none';
+        recalcDailyTracker();
+    }
+
+    function resetDailyTracker() {
+        dtEntries = [];
+        document.getElementById('dt-loss-warning').style.display = 'none';
+        try { localStorage.removeItem(DT_STORAGE_KEY); } catch (e) {}
+        recalcDailyTracker();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        loadPlanState();
+        loadDtState();
+        recalcDailyTracker();
+        calculateLotSize();
+        calculateRR();
+        calculateTPSL();
+        calculateRiskTools();
+        renderYearlyPlanTable(true);
+        await loadNewsFeed();
+        await syncAndAnalyzeNow();
+    });
+</script>
+
+
+</body>
+</html>
